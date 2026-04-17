@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🐣 Монстро-Ферма · Эволюция + Зоорынок (продажа питомцев)</title>
+  <style>
+    /* ... ваш полный CSS без изменений ... */
+    * { box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif; user-select: none; }
+    body { min-height: 100vh; margin: 0; background: linear-gradient(145deg, #1a3a2e 0%, #0f2c22 100%); display: flex; justify-content: center; align-items: center; padding: 16px; }
+    .game-container { max-width: 750px; width: 100%; background: rgba(255, 248, 220, 0.9); backdrop-filter: blur(8px); border-radius: 48px; padding: 20px 24px 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 4px #e4c580 inset; border: 2px solid #b48c3c; }
+    .auth-section { background: #ebd5b0; border-radius: 40px; padding: 16px 20px; margin-bottom: 20px; box-shadow: inset 0 2px 8px #bb9e75, 0 7px 0 #846f4c; border-bottom: 3px solid #a58351; }
+    .auth-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .input-group { flex: 1 1 180px; }
+    .input-group label { display: block; font-weight: bold; color: #2c411c; margin-bottom: 2px; font-size: 0.9rem; }
+    .input-group input { width: 100%; padding: 10px 14px; border-radius: 30px; border: 2px solid #a58351; background: #fff8e0; font-size: 1rem; outline: none; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 10px; }
+    .welcome-text { font-weight: bold; color: #1e3d1e; font-size: 1.2rem; }
+    .user-controls { display: flex; gap: 8px; align-items: center; }
+    .sound-btn { background: #b0aa9a; box-shadow: 0 4px 0 #5e5542; border: none; font-weight: bold; padding: 8px 12px; border-radius: 30px; color: white; cursor: pointer; transition: all 0.05s; border: 1px solid #ddd2b8; font-size: 1.2rem; }
+    .sound-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #5e5542; }
+    .sound-btn.muted { opacity: 0.6; background: #888; }
+    .small-btn { background: #b0aa9a; box-shadow: 0 4px 0 #5e5542; border: none; font-weight: bold; padding: 8px 18px; border-radius: 30px; color: white; cursor: pointer; transition: all 0.05s; border: 1px solid #ddd2b8; }
+    .small-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #5e5542; }
+    .forgot-password-link { color: #2c411c; text-decoration: underline; cursor: pointer; font-size: 0.9rem; margin-left: 10px; }
+    .forgot-password-link:hover { color: #1a3a2e; }
+    h1 { margin: 0 0 8px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 2.2rem; font-weight: 800; color: #2d1f0c; text-shadow: 4px 4px 0 #f3d78c; letter-spacing: 2px; }
+    h1 span { font-size: 2.6rem; }
+    .stats-bar { background: #5e3e1c; padding: 14px 20px; border-radius: 60px; display: flex; justify-content: space-between; align-items: center; color: #ffefc0; font-weight: bold; font-size: 1.6rem; box-shadow: inset 0 4px 6px #2b1a0a, 0 6px 0 #3b2a14; border-bottom: 3px solid #eebb55; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .coin-display { background: #f7d44a; padding: 8px 24px; border-radius: 40px; color: #2d1f0c; box-shadow: inset 0 2px 4px #fff3bf, 0 5px 0 #b07c1e; font-size: 2rem; display: flex; align-items: center; gap: 10px; }
+    .stats-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    
+    .action-buttons-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-left: 10px;
+      flex-shrink: 0;
+    }
+    .action-buttons-right .btn {
+      font-size: 1rem;
+      padding: 10px 18px;
+      width: 100%;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn.shop-btn, .btn.rating-btn, .btn.clan-btn, .btn.market-btn { 
+      margin-left: 0; 
+      background: #e67e22; 
+      box-shadow: 0 5px 0 #b85e0a; 
+      color: white; 
+    }
+    .btn.clan-btn { background: #3498db; box-shadow: 0 5px 0 #2171a6; border: 1px solid #85c1e9; }
+    .btn.market-btn { background: #2ecc71; box-shadow: 0 5px 0 #229954; border: 1px solid #82e0aa; }
+    .btn.slot-btn { background: #f1c40f; box-shadow: 0 5px 0 #d4ac0d; color: #2c3e50; }
+    
+    .egg-area { background: #aacfaf; padding: 20px 20px 30px; border-radius: 100px 100px 50px 50px; margin: 10px 0 20px; box-shadow: inset 0 -8px 0 #6e8f6a, 0 12px 0 #3e613a; border: 3px solid #5b7e4a; text-align: center; }
+    .egg-holder { display: flex; justify-content: center; align-items: center; gap: 25px; flex-wrap: wrap; }
+    .egg-wrapper { position: relative; display: inline-block; padding-bottom: 8px; }
+    .egg-glow { position: absolute; bottom: -5px; left: 15px; right: 15px; height: 30px; border-radius: 50%; filter: blur(18px); opacity: 0.9; z-index: 0; transition: background 0.2s, box-shadow 0.2s; pointer-events: none; }
+    .glow-cat { background: #b0b0b0; box-shadow: 0 0 30px 10px #d0d0d0; }
+    .glow-dog { background: #a0a0a0; box-shadow: 0 0 30px 10px #c0c0c0; }
+    .glow-monkey { background: #b980f0; box-shadow: 0 0 35px 15px #d9b0ff; }
+    .glow-crocodile { background: #f5c542; box-shadow: 0 0 35px 15px #ffe28c; }
+    @keyframes rainbow-glow {
+      0% { box-shadow: 0 0 20px 5px #ff0000; background: #ff0000; }
+      17% { box-shadow: 0 0 20px 5px #ff8800; background: #ff8800; }
+      33% { box-shadow: 0 0 20px 5px #ffff00; background: #ffff00; }
+      50% { box-shadow: 0 0 20px 5px #00ff00; background: #00ff00; }
+      67% { box-shadow: 0 0 20px 5px #0088ff; background: #0088ff; }
+      83% { box-shadow: 0 0 20px 5px #8800ff; background: #8800ff; }
+      100% { box-shadow: 0 0 20px 5px #ff0000; background: #ff0000; }
+    }
+    .glow-rainbow { animation: rainbow-glow 2s infinite; }
+    .egg { background: radial-gradient(circle at 30% 25%, #f9f2d2, #e6d5a8); width: 130px; height: 160px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: 0 12px 0 #a0814b, 0 16px 12px rgba(0,0,0,0.2); display: flex; flex-direction: column; justify-content: center; align-items: center; transition: transform 0.2s, box-shadow 0.2s; border: 4px solid #ccb27c; cursor: pointer; position: relative; z-index: 2; }
+    .egg:active { transform: scale(0.96); }
+    .egg-icon { font-size: 64px; filter: drop-shadow(2px 6px 3px rgba(0,0,0,0.2)); }
+    .egg-timer { background: #5b3e1e; padding: 6px 16px; border-radius: 40px; color: #ffd78a; font-weight: bold; font-size: 1.3rem; margin-top: 6px; box-shadow: inset 0 2px 3px #2f1e0c; }
+    .btn { background: #f3ce6a; border: none; font-weight: 800; font-size: 1.4rem; padding: 12px 28px; border-radius: 60px; box-shadow: 0 7px 0 #a5711e, 0 4px 8px black; color: #2c1d07; cursor: pointer; transition: all 0.05s ease-in; border: 2px solid #ffe4a7; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 10px; }
+    .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #7a5516, 0 3px 8px black; }
+    .btn:disabled { opacity: 0.5; transform: none; box-shadow: 0 5px 0 #7a5516; pointer-events: none; filter: grayscale(0.4); }
+    .pet-section { margin-top: 25px; background: #ebd5b0; border-radius: 50px; padding: 16px 12px 20px; box-shadow: inset 0 2px 8px #bb9e75, 0 10px 0 #846f4c; border-bottom: 3px solid #a58351; }
+    .pet-title { font-size: 1.7rem; font-weight: bold; color: #2c411c; text-align: center; margin-bottom: 15px; text-shadow: 2px 2px 0 #e9dba7; }
+    .pets-grid { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
+    .pet-card { background: #fcf3de; border-radius: 35px; padding: 14px 8px 14px; flex: 1 1 130px; min-width: 130px; box-shadow: inset 0 1px 6px #fff1cf, 0 7px 0 #6b4f2e; border: 2px solid #ccaa70; text-align: center; transition: 0.1s; }
+    .pet-emoji { font-size: 48px; display: block; margin-bottom: 4px; }
+    .pet-name { font-weight: 800; font-size: 1.2rem; color: #3e2c12; }
+    .pet-level { background: #402d14; color: #fbeeb3; padding: 5px 8px; border-radius: 30px; font-weight: bold; margin: 8px 0 6px; font-size: 1rem; }
+    .upgrade-btn { background: #49a36b; box-shadow: 0 5px 0 #23633e; color: white; font-size: 0.95rem; padding: 8px 6px; width: 100%; border-radius: 30px; border: 1px solid #9ed9a4; margin-bottom: 4px; }
+    .sell-btn { background: #d44; box-shadow: 0 5px 0 #822; color: white; font-size: 0.95rem; padding: 8px 6px; width: 100%; border-radius: 30px; border: 1px solid #f99; }
+    .collect-btn { background: #e06941; box-shadow: 0 7px 0 #943e1e; color: #ffefcf; }
+    .daily-section { background: #d4b483; border-radius: 50px; padding: 15px 20px; margin-bottom: 20px; box-shadow: inset 0 2px 8px #b89a6a, 0 7px 0 #7a623c; border-bottom: 3px solid #a58351; }
+    .daily-title { font-size: 1.5rem; font-weight: bold; color: #2d1f0c; text-align: center; margin-bottom: 12px; text-shadow: 2px 2px 0 #e9dba7; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .daily-grid { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; }
+    .daily-card { background: #fcf3de; border-radius: 25px; padding: 12px 5px; flex: 1 1 80px; min-width: 80px; box-shadow: inset 0 1px 6px #fff1cf, 0 5px 0 #6b4f2e; border: 2px solid #ccaa70; text-align: center; transition: 0.1s; cursor: pointer; }
+    .daily-card.claimed { opacity: 0.6; filter: grayscale(0.5); transform: translateY(3px); pointer-events: none; }
+    .daily-card.today { border: 4px solid #f3ce6a; box-shadow: inset 0 1px 6px #fff1cf, 0 0 15px #f7d44a; }
+    .daily-card.locked { opacity: 0.8; cursor: not-allowed; background: #d1c3a5; pointer-events: none; }
+    .income-timer-bar { background: #5e3e1c; padding: 8px 20px; border-radius: 40px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; color: #ffefc0; font-weight: bold; box-shadow: inset 0 2px 6px #2b1a0a; }
+    .next-income { background: #f7d44a; padding: 4px 16px; border-radius: 30px; color: #2d1f0c; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
+    .rating-modal { background: #fcf3de; border-radius: 40px; padding: 24px 20px; max-width: 500px; width: 90%; max-height: 70vh; box-shadow: 0 15px 0 #6b4f2e, 0 20px 30px black; border: 3px solid #e4c580; overflow: hidden; display: flex; flex-direction: column; }
+    .rating-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .rating-header h2 { margin: 0; color: #2d1f0c; }
+    .close-modal-btn { background: #d44; box-shadow: 0 4px 0 #822; border: none; color: white; font-weight: bold; font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .close-modal-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #822; }
+    .rating-item { display: flex; justify-content: space-between; padding: 12px 16px; background: #ebd5b0; border-radius: 20px; margin-bottom: 8px; font-weight: bold; }
+    .rating-item.current-user { background: #f3ce6a; border: 2px solid #ffd700; }
+    .skins-container { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: 15px; overflow-x: auto; padding: 5px 5px 15px 5px; scrollbar-width: thin; }
+    .skin-card { background: #fcf3de; border-radius: 30px; padding: 15px 10px; flex: 0 0 auto; width: 150px; box-shadow: inset 0 1px 6px #fff1cf, 0 7px 0 #6b4f2e; border: 2px solid #ccaa70; text-align: center; }
+    .skin-preview { font-size: 48px; margin-bottom: 8px; }
+    .skin-name { font-weight: bold; margin-bottom: 8px; }
+    .skin-price { font-weight: bold; color: #2d1f0c; margin-bottom: 8px; }
+    .buy-skin-btn { background: #49a36b; box-shadow: 0 5px 0 #23633e; color: white; font-size: 0.95rem; padding: 8px 12px; width: 100%; border-radius: 30px; font-weight: bold; cursor: pointer; border: none; }
+    .buy-skin-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #23633e; }
+    .buy-skin-btn:disabled { opacity: 0.5; transform: none; box-shadow: 0 5px 0 #23633e; cursor: not-allowed; }
+    .equip-skin-btn { background: #9b59b6; box-shadow: 0 5px 0 #6c3483; color: white; font-size: 0.9rem; padding: 6px 10px; width: 100%; border-radius: 30px; font-weight: bold; cursor: pointer; border: none; }
+    .equip-skin-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #6c3483; }
+    .owned-badge { background: #95a5a6; padding: 6px; border-radius: 20px; color: white; font-weight: bold; margin: 8px 0; }
+    .current-skin-indicator { margin-top: 10px; text-align: center; font-weight: bold; color: #2c411c; }
+    .clan-modal { max-width: 600px; }
+    .clan-card { background: #ebd5b0; border-radius: 25px; padding: 15px; margin-bottom: 10px; box-shadow: inset 0 2px 4px #bb9e75, 0 4px 0 #846f4c; }
+    .join-clan-btn { background: #49a36b; box-shadow: 0 4px 0 #23633e; color: white; border: none; font-weight: bold; padding: 8px 16px; border-radius: 20px; cursor: pointer; }
+    .join-clan-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #23633e; }
+    .leave-clan-btn, .disband-clan-btn { background: #d44; box-shadow: 0 4px 0 #822; color: white; border: none; font-weight: bold; padding: 8px 16px; border-radius: 20px; cursor: pointer; margin-top: 10px; }
+    .leave-clan-btn:active, .disband-clan-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #822; }
+    .clan-chat-messages { background: #fcf3de; border-radius: 15px; padding: 10px; height: 150px; overflow-y: auto; margin-bottom: 10px; }
+    .chat-input-area { display: flex; gap: 8px; }
+    .chat-input { flex: 1; padding: 10px; border-radius: 20px; border: 2px solid #a58351; background: #fff8e0; }
+    .chat-send-btn { background: #3498db; box-shadow: 0 4px 0 #2171a6; color: white; border: none; font-weight: bold; padding: 8px 16px; border-radius: 20px; cursor: pointer; }
+    .chat-send-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2171a6; }
+    .pet-evolved { background: linear-gradient(145deg, #ffd700, #ffb347); border: 3px solid #ffaa00; box-shadow: inset 0 1px 6px #fff1cf, 0 7px 0 #b87e1a, 0 0 15px #ffd700; }
+    .market-pet-card { background: #fcf3de; border-radius: 25px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: inset 0 1px 4px #fff1cf, 0 4px 0 #6b4f2e; }
+    .hot-deal { background: #ffecb3; border: 2px solid #ff9800; box-shadow: 0 0 10px #ff9800; }
+    .sold-limit-info { font-size: 0.9rem; background: #5e3e1c; color: #ffefc0; padding: 8px; border-radius: 20px; text-align: center; margin-top: 15px; }
+    .swipe-hint { text-align: center; color: #5e3e1c; margin-top: 8px; font-size: 0.9rem; }
+    
+    @keyframes slotSpin {
+      0% { transform: scale(1, 1); }
+      50% { transform: scale(1, 0.1); opacity: 0.5; }
+      100% { transform: scale(1, 1); }
+    }
+    .slot-spinning { animation: slotSpin 0.15s infinite; }
+    .slot-reel {
+      background: white;
+      width: 80px;
+      height: 100px;
+      border-radius: 20px;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      transition: transform 0.1s;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <h1><span>🥚</span> МОНСТРО-ФЕРМА <span>🐊</span></h1>
+  <div class="auth-section">
+    <div id="loginFormBlock">
+      <div class="auth-form">
+        <div class="input-group"><label>👤 Ник</label><input type="text" id="nicknameInput" placeholder="Ваш ник" maxlength="15"></div>
+        <div class="input-group"><label>🔑 Пароль</label><input type="password" id="passwordInput" placeholder="****"></div>
+        <div class="input-group" id="secretWordGroup" style="display: none;"><label>🔐 Секретное слово</label><input type="text" id="secretWordInput" placeholder="Для восстановления" maxlength="20"></div>
+        <button class="btn" id="loginBtn" style="font-size:1.2rem; padding:10px 20px;">🚪 Войти / Рег</button>
+      </div>
+      <div style="font-size:0.9rem; margin-top: 6px; color:#3a2c15;">
+        🔐 Новый ник создаст аккаунт. <span id="forgotPasswordLink" class="forgot-password-link">Забыли пароль?</span>
+      </div>
+    </div>
+    <div id="userPanelBlock" style="display: none;">
+      <div class="user-bar">
+        <span class="welcome-text">👋 <span id="currentUserDisplay"></span></span>
+        <div class="user-controls">
+          <button class="sound-btn" id="soundToggleBtn" title="Вкл/выкл звук">🔊</button>
+          <button class="small-btn" id="logoutBtn">🚪 Выйти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="gameplayArea" style="display: none;">
+    <div class="stats-bar">
+      <div class="stats-left">
+        <span>💰 МОНЕТЫ</span>
+        <div class="coin-display"><span>🪙</span> <span id="coinValue">50</span></div>
+      </div>
+      <div class="action-buttons-right">
+        <button class="btn small-btn shop-btn" id="showShopBtn">🛍️ Скины</button>
+        <button class="btn small-btn market-btn" id="showMarketBtn">🐾 Зоорынок</button>
+        <button class="btn small-btn slot-btn" id="showSlotBtn">🎰 Удача</button>
+        <button class="btn small-btn rating-btn" id="showRatingBtn">👥 Аккаунты</button>
+        <button class="btn small-btn clan-btn" id="showClanBtn">🏰 Кланы</button>
+      </div>
+    </div>
+    <div class="income-timer-bar"><span>⏳ Следующий доход (<span id="incomeIntervalDisplay">10:00</span>)</span><span class="next-income" id="incomeTimerDisplay">10:00</span></div>
+    <div class="egg-area"><div class="egg-holder"><div class="egg-wrapper"><div class="egg-glow" id="eggGlow"></div><div class="egg" id="eggElement"><div class="egg-icon" id="eggEmoji">🥚</div><div class="egg-timer" id="eggTimerDisplay">0%</div></div></div></div><div class="hatch-info" id="hatchMessage">🌱 Расти яичко...</div><div style="display: flex; gap: 14px; justify-content: center; margin-top: 16px;"><button class="btn" id="growEggBtn">🌿 Выращивать</button><button class="btn collect-btn" id="collectFromEggBtn">💎 Собрать</button></div></div>
+    <div class="pet-section"><div class="pet-title">🐕🐈🐒🐊 ВАШИ ПИТОМЦЫ</div><div class="pets-grid" id="petsContainer"></div><div style="text-align: center; margin-top: 12px; color: #3a2c15; font-weight: 600;">⭐ прокачка за 35💰 | 💔 быстрая продажа за 15💰/ур. | 🐾 выгодная продажа в Зоорынке</div></div>
+    <div class="daily-section"><div class="daily-title"><span>🎁</span> ЕЖЕДНЕВНЫЙ БОНУС (24ч) <span>🎁</span></div><div class="daily-grid" id="dailyGiftsContainer"></div><div style="text-align: center; margin-top: 8px;" id="dailyGlobalTimer"></div></div>
+    <div class="current-skin-indicator" id="currentSkinIndicator" style="margin: 5px 0;">🎨 Скин: <span id="currentSkinName">Обычное яйцо</span></div>
+    <div style="display: flex; justify-content: center; margin: 5px 0 0;"><button class="btn" id="resetBtn" style="background:#b0aa9a; box-shadow:0 5px 0 #5e5542; font-size:1.1rem;">🔄 Новая игра</button></div>
+  </div>
+</div>
+
+<!-- Модальные окна -->
+<div id="ratingModal" class="modal-overlay" style="display: none;"><div class="rating-modal"><div class="rating-header"><h2>👥 Ваши аккаунты</h2><button class="close-modal-btn" id="closeRatingModalBtn">✕</button></div><div class="rating-list" id="ratingListContainer"></div></div></div>
+<div id="skinShopModal" class="modal-overlay" style="display: none;"><div class="rating-modal" style="max-width: 650px;"><div class="rating-header"><h2>🛒 Магазин скинов</h2><button class="close-modal-btn" id="closeShopModalBtn">✕</button></div><div class="skins-container" id="skinsContainer"></div><div class="swipe-hint">👆 Листайте влево/вправо</div><div class="current-skin-indicator">🎨 Текущий скин: <span id="currentSkinNameShop">Обычное яйцо</span></div></div></div>
+<div id="marketModal" class="modal-overlay" style="display: none;"><div class="rating-modal" style="max-width: 550px;"><div class="rating-header"><h2>🐾 Зоорынок (продажа питомцев)</h2><button class="close-modal-btn" id="closeMarketModalBtn">✕</button></div><div id="marketContent" style="max-height: 50vh; overflow-y: auto; padding: 5px;"></div><div id="marketLimitInfo" class="sold-limit-info"></div><div style="margin-top: 10px; font-size: 0.85rem; text-align: center; color:#5e3e1c;">🔥 Горячий спрос обновляется каждый час! Продавайте в 2 раза дороже!</div></div></div>
+<div id="clanModal" class="modal-overlay" style="display: none;"><div class="rating-modal clan-modal"><div class="rating-header"><h2>🏰 Кланы</h2><button class="close-modal-btn" id="closeClanModalBtn">✕</button></div><div id="clanContent"></div></div></div>
+
+<div id="slotModal" class="modal-overlay" style="display: none;">
+  <div class="rating-modal" style="max-width: 450px; background: #2c3e50; border-color: #f1c40f;">
+    <div class="rating-header">
+      <h2 style="color: #f1c40f;">🎰 Колесо удачи</h2>
+      <button class="close-modal-btn" id="closeSlotModalBtn" style="background: #e74c3c;">✕</button>
+    </div>
+    
+    <div style="text-align: center; padding: 10px;">
+      <div id="slotMachine" style="background: #ecf0f1; border-radius: 30px; padding: 25px 10px; box-shadow: inset 0 0 20px #7f8c8d; border: 4px solid #bdc3c7;">
+        <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 15px;">
+          <div id="reel1" class="slot-reel">🥚</div>
+          <div id="reel2" class="slot-reel">🥚</div>
+          <div id="reel3" class="slot-reel">🥚</div>
+        </div>
+        <div id="slotMessage" style="min-height: 30px; font-weight: bold; color: #2c3e50; margin: 10px 0;">💎 Собери 3 одинаковых!</div>
+      </div>
+      
+      <div style="margin-top: 25px; display: flex; justify-content: space-around; align-items: center;">
+        <div style="font-size: 1.5rem; font-weight: bold; color: #f1c40f;">💰 1000</div>
+        <button class="btn" id="spinSlotBtn" style="background: #f1c40f; box-shadow: 0 7px 0 #d4ac0d; color: #2c3e50; padding: 15px 30px; font-size: 1.5rem;">🎲 КРУТИТЬ</button>
+      </div>
+      <p style="color: #bdc3c7; margin-top: 15px; font-size: 0.8rem;">Слоты: 🐱🐶🐒🐊💎🥚</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // Аудио контекст и звуки
+    let audioEnabled = true;
+    let audioContext = null;
+    
+    let isRecoveryMode = false;
+    let isRegistrationWithSecret = false;
+    
+    function initAudio() {
+      if (audioContext) return;
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {
+        console.log('Web Audio API не поддерживается');
+        audioEnabled = false;
+        updateSoundButton();
+      }
+    }
+    
+    function playSound(type) {
+      if (!audioEnabled || !audioContext) return;
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const now = audioContext.currentTime;
+      const gainNode = audioContext.createGain();
+      gainNode.connect(audioContext.destination);
+      let osc, osc2;
+      switch(type) {
+        case 'click': osc = audioContext.createOscillator(); osc.type = 'sine'; osc.frequency.value = 800; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08); osc.start(); osc.stop(now + 0.08); break;
+        case 'grow': osc = audioContext.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 400; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.1, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(); osc.stop(now + 0.15); osc2 = audioContext.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = 600; const gain2 = audioContext.createGain(); gain2.connect(audioContext.destination); osc2.connect(gain2); gain2.gain.setValueAtTime(0.08, now + 0.05); gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc2.start(now + 0.05); osc2.stop(now + 0.15); break;
+        case 'hatch': osc = audioContext.createOscillator(); osc.type = 'sine'; osc.frequency.value = 523.25; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.2, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3); osc.start(); osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2); osc.stop(now + 0.3); break;
+        case 'upgrade': osc = audioContext.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 300; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.12, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2); osc.start(); osc.frequency.exponentialRampToValueAtTime(600, now + 0.2); osc.stop(now + 0.2); break;
+        case 'evolve': osc = audioContext.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 200; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(); osc.frequency.exponentialRampToValueAtTime(800, now + 0.5); osc.stop(now + 0.5); setTimeout(() => { if (!audioEnabled || !audioContext) return; const fanfareNow = audioContext.currentTime; const notes = [523.25, 659.25, 783.99, 1046.50]; notes.forEach((freq, i) => { const o = audioContext.createOscillator(); const g = audioContext.createGain(); o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(audioContext.destination); g.gain.setValueAtTime(0.1, fanfareNow + i * 0.1); g.gain.exponentialRampToValueAtTime(0.01, fanfareNow + i * 0.1 + 0.2); o.start(fanfareNow + i * 0.1); o.stop(fanfareNow + i * 0.1 + 0.2); }); }, 100); break;
+        case 'sell': osc = audioContext.createOscillator(); osc.type = 'square'; osc.frequency.value = 880; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.1, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(); osc.stop(now + 0.1); osc2 = audioContext.createOscillator(); osc2.type = 'square'; osc2.frequency.value = 1320; const gain2b = audioContext.createGain(); gain2b.connect(audioContext.destination); osc2.connect(gain2b); gain2b.gain.setValueAtTime(0.08, now + 0.05); gain2b.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc2.start(now + 0.05); osc2.stop(now + 0.15); break;
+        case 'income': osc = audioContext.createOscillator(); osc.type = 'sine'; osc.frequency.value = 440; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.08, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2); osc.start(); osc.frequency.setValueAtTime(880, now + 0.1); osc.stop(now + 0.2); break;
+        case 'daily': osc = audioContext.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 392; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4); osc.start(); osc.frequency.setValueAtTime(523.25, now + 0.15); osc.frequency.setValueAtTime(659.25, now + 0.3); osc.stop(now + 0.4); break;
+        case 'buy': osc = audioContext.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 600; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.1, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(); osc.frequency.exponentialRampToValueAtTime(900, now + 0.15); osc.stop(now + 0.15); break;
+        case 'error': osc = audioContext.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 200; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(); osc.frequency.value = 150; osc.stop(now + 0.15); break;
+        case 'spin': osc = audioContext.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 200; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.08, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(); osc.frequency.exponentialRampToValueAtTime(400, now + 0.1); osc.stop(now + 0.1); break;
+        case 'jackpot': osc = audioContext.createOscillator(); osc.type = 'sine'; osc.frequency.value = 523.25; osc.connect(gainNode); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(); osc.frequency.setValueAtTime(659.25, now + 0.15); osc.frequency.setValueAtTime(783.99, now + 0.3); osc.frequency.setValueAtTime(1046.50, now + 0.45); osc.stop(now + 0.5); break;
+      }
+    }
+    
+    function updateSoundButton() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) { btn.textContent = audioEnabled ? '🔊' : '🔇'; btn.classList.toggle('muted', !audioEnabled); }
+    }
+    
+    function toggleSound() {
+      audioEnabled = !audioEnabled;
+      updateSoundButton();
+      localStorage.setItem('monstroFerma_soundEnabled', audioEnabled);
+      if (audioEnabled && !audioContext) { initAudio(); if (audioContext && audioContext.state === 'suspended') audioContext.resume(); }
+      if (audioEnabled) playSound('click');
+    }
+    
+    function loadSoundSetting() {
+      const saved = localStorage.getItem('monstroFerma_soundEnabled');
+      if (saved !== null) audioEnabled = saved === 'true';
+      updateSoundButton();
+    }
+
+    const STORAGE_USERS_KEY = 'monstroFerma_users';
+    const STORAGE_CLANS_KEY = 'monstroFerma_clans';
+    const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const CLAN_CREATE_COST = 500;
+    const MAX_CLAN_MEMBERS = 10;
+    const MAX_DAILY_SALES = 5;
+    const DAILY_SALES_RESET_MS = 24 * 60 * 60 * 1000;
+    const UPGRADE_COST = 35;
+    const SLOT_COST = 1000;
+    const SLOT_SYMBOLS = ['🥚', '🐱', '🐶', '🐒', '🐊', '💎'];
+    
+    const DAILY_REWARDS = [
+      { day: 1, desc: 'Питомец Крокодил', emoji: '🐊', action: (state) => { if (!state.pets.crocodile.unlocked) { state.pets.crocodile.unlocked = true; state.pets.crocodile.level = 1; return '🎁 День 1: Вы получили Крокодила!'; } else { state.pets.crocodile.level += 1; return `🎁 День 1: Крокодил повышен до уровня ${state.pets.crocodile.level}!`; } } },
+      { day: 2, desc: '1000 монет', emoji: '💰', action: (state) => { state.coins += 1000; return '🎁 День 2: +1000 монет!'; } },
+      { day: 3, desc: '5000 монет', emoji: '💰', action: (state) => { state.coins += 5000; return '🎁 День 3: +5000 монет!'; } },
+      { day: 4, desc: 'Фиолетовое яйцо', emoji: '🥚🟣', action: (state) => { if (!state.ownedSkins.includes('purple')) state.ownedSkins.push('purple'); state.currentSkin = 'purple'; return '🎁 День 4: Вы получили скин Фиолетовое яйцо!'; } },
+      { day: 5, desc: '10000 монет', emoji: '💰', action: (state) => { state.coins += 10000; return '🎁 День 5: +10000 монет!'; } }
+    ];
+    
+    let currentUser = null;
+    let gameState = { 
+      coins: 50, eggProgress: 0, currentEggType: 'cat', pets: null, ownedSkins: ['default'], currentSkin: 'default', 
+      lastIncomeTimestamp: Date.now(), clicksNeeded: 0, clicksDone: 0, dailyStreak: 0, lastDailyClaimTime: 0, 
+      incomeIntervalMinutes: 10, clan: null,
+      dailySalesCount: 0, lastSalesResetTime: Date.now(), hotDealPet: 'cat', hotDealExpire: Date.now() + 3600000
+    };
+    
+    let isSpinning = false;
+    
+    const coinSpan = document.getElementById('coinValue');
+    const eggTimerDisplay = document.getElementById('eggTimerDisplay');
+    const eggEmoji = document.getElementById('eggEmoji');
+    const hatchMessage = document.getElementById('hatchMessage');
+    const growBtn = document.getElementById('growEggBtn');
+    const collectBtn = document.getElementById('collectFromEggBtn');
+    const petsContainer = document.getElementById('petsContainer');
+    const resetBtn = document.getElementById('resetBtn');
+    const skinsContainer = document.getElementById('skinsContainer');
+    const currentSkinNameSpan = document.getElementById('currentSkinName');
+    const currentSkinNameShop = document.getElementById('currentSkinNameShop');
+    const incomeTimerDisplay = document.getElementById('incomeTimerDisplay');
+    const eggGlow = document.getElementById('eggGlow');
+    const dailyGiftsContainer = document.getElementById('dailyGiftsContainer');
+    const dailyGlobalTimer = document.getElementById('dailyGlobalTimer');
+    const incomeIntervalDisplay = document.getElementById('incomeIntervalDisplay');
+    const loginFormBlock = document.getElementById('loginFormBlock');
+    const userPanelBlock = document.getElementById('userPanelBlock');
+    const gameplayArea = document.getElementById('gameplayArea');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const secretWordInput = document.getElementById('secretWordInput');
+    const secretWordGroup = document.getElementById('secretWordGroup');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const currentUserDisplay = document.getElementById('currentUserDisplay');
+    const eggElement = document.getElementById('eggElement');
+    const showRatingBtn = document.getElementById('showRatingBtn');
+    const ratingModal = document.getElementById('ratingModal');
+    const closeRatingModalBtn = document.getElementById('closeRatingModalBtn');
+    const ratingListContainer = document.getElementById('ratingListContainer');
+    const showShopBtn = document.getElementById('showShopBtn');
+    const skinShopModal = document.getElementById('skinShopModal');
+    const closeShopModalBtn = document.getElementById('closeShopModalBtn');
+    const showMarketBtn = document.getElementById('showMarketBtn');
+    const marketModal = document.getElementById('marketModal');
+    const closeMarketModalBtn = document.getElementById('closeMarketModalBtn');
+    const marketContent = document.getElementById('marketContent');
+    const marketLimitInfo = document.getElementById('marketLimitInfo');
+    const showClanBtn = document.getElementById('showClanBtn');
+    const clanModal = document.getElementById('clanModal');
+    const closeClanModalBtn = document.getElementById('closeClanModalBtn');
+    const clanContent = document.getElementById('clanContent');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    
+    const showSlotBtn = document.getElementById('showSlotBtn');
+    const slotModal = document.getElementById('slotModal');
+    const closeSlotModalBtn = document.getElementById('closeSlotModalBtn');
+    const spinSlotBtn = document.getElementById('spinSlotBtn');
+    const reel1 = document.getElementById('reel1');
+    const reel2 = document.getElementById('reel2');
+    const reel3 = document.getElementById('reel3');
+    const slotMessage = document.getElementById('slotMessage');
+    
+    let incomeTimerInterval = null, dailyUpdateInterval = null, hotDealInterval = null;
+
+    function loadAllUsers() { const stored = localStorage.getItem(STORAGE_USERS_KEY); return stored ? JSON.parse(stored) : {}; }
+    function saveAllUsers(users) { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users)); }
+    function loadClans() { const stored = localStorage.getItem(STORAGE_CLANS_KEY); return stored ? JSON.parse(stored) : {}; }
+    function saveClans(clans) { localStorage.setItem(STORAGE_CLANS_KEY, JSON.stringify(clans)); }
+    function getDefaultPets() { return { cat: { level:0, unlocked:false }, dog: { level:0, unlocked:false }, monkey: { level:0, unlocked:false }, crocodile: { level:0, unlocked:false } }; }
+    function getRandomEggType() { const rand = Math.random() * 100; let cum = 0; const chances = [{ id: 'cat', chance: 40 }, { id: 'dog', chance: 30 }, { id: 'monkey', chance: 25 }, { id: 'crocodile', chance: 10 }]; for (let c of chances) { cum += c.chance; if (rand < cum) return c.id; } return 'cat'; }
+    function resetClicksForNewEgg() { gameState.clicksNeeded = Math.floor(Math.random() * 81) + 20; gameState.clicksDone = 0; gameState.eggProgress = 0; }
+    function autoSave() { if (!currentUser) return; const users = loadAllUsers(); users[currentUser.nickname] = { password: currentUser.password, secretWord: currentUser.secretWord, gameState: JSON.parse(JSON.stringify(gameState)) }; saveAllUsers(users); }
+    function checkAndResetDailySales() { if (Date.now() - gameState.lastSalesResetTime >= DAILY_SALES_RESET_MS) { gameState.dailySalesCount = 0; gameState.lastSalesResetTime = Date.now(); autoSave(); } }
+    function updateHotDeal() { if (Date.now() >= gameState.hotDealExpire) { const pets = ['cat', 'dog', 'monkey', 'crocodile']; gameState.hotDealPet = pets[Math.floor(Math.random() * pets.length)]; gameState.hotDealExpire = Date.now() + 3600000; autoSave(); } }
+    
+    function getPetDisplayInfo(petId, level, unlocked) {
+      const baseTypes = { cat: { name: 'Кошка', emoji: '🐱', baseIncome: 3 }, dog: { name: 'Собака', emoji: '🐶', baseIncome: 4 }, monkey: { name: 'Обезьяна', emoji: '🐵', baseIncome: 5 }, crocodile: { name: 'Крокодил', emoji: '🐊', baseIncome: 6 } };
+      if (!unlocked) return { name: baseTypes[petId].name, emoji: '❓', income: 0, evolved: false };
+      let name = baseTypes[petId].name, emoji = baseTypes[petId].emoji, evolved = false;
+      if (petId === 'cat' && level >= 10) { name = 'Тигрица'; emoji = '🐯'; evolved = true; }
+      else if (petId === 'dog' && level >= 10) { name = 'Волк'; emoji = '🐺'; evolved = true; }
+      else if (petId === 'monkey' && level >= 10) { name = 'Горилла'; emoji = '🦍'; evolved = true; }
+      // ========== ИСПРАВЛЕНО: ЭВОЛЮЦИЯ КРОКОДИЛА ==========
+      else if (petId === 'crocodile') {
+        if (level >= 20) { name = 'Динозавр'; emoji = '🦖'; evolved = true; }
+        else if (level >= 10) { name = 'Ящерица'; emoji = '🦎'; evolved = true; }
+      }
+      return { name, emoji, income: baseTypes[petId].baseIncome * level, evolved };
+    }
+    
+    function getMarketPrice(petId, level, isEvolved) {
+      let basePrice = level * 25;
+      if (isEvolved) basePrice = Math.floor(basePrice * 1.5);
+      if (gameState.hotDealPet === petId) basePrice = basePrice * 2;
+      return basePrice;
+    }
+    
+    function sellOnMarket(petId) {
+      const pet = gameState.pets[petId];
+      if (!pet.unlocked) { playSound('error'); alert('У вас нет этого питомца!'); return; }
+      checkAndResetDailySales();
+      if (gameState.dailySalesCount >= MAX_DAILY_SALES) { playSound('error'); alert(`Вы уже продали ${MAX_DAILY_SALES} питомцев сегодня! Возвращайтесь завтра.`); return; }
+      const info = getPetDisplayInfo(petId, pet.level, true);
+      const price = getMarketPrice(petId, pet.level, info.evolved);
+      if (confirm(`Продать ${info.name} (ур.${pet.level}) на Зоорынке за ${price}💰?\n${gameState.hotDealPet === petId ? '🔥 ГОРЯЧИЙ СПРОС! Цена удвоена! 🔥' : ''}`)) {
+        gameState.coins += price; pet.unlocked = false; pet.level = 0; gameState.dailySalesCount++;
+        hatchMessage.innerHTML = `🐾 Вы продали ${info.name} на рынке за ${price}💰!`; playSound('sell'); updateUI(); autoSave(); renderMarketModal();
+      }
+    }
+    
+    function renderMarketModal() {
+      checkAndResetDailySales(); updateHotDeal();
+      const petIds = ['cat', 'dog', 'monkey', 'crocodile']; let html = '';
+      for (let id of petIds) {
+        const pet = gameState.pets[id]; if (!pet.unlocked) continue;
+        const info = getPetDisplayInfo(id, pet.level, true); const price = getMarketPrice(id, pet.level, info.evolved);
+        const isHot = gameState.hotDealPet === id; const hotClass = isHot ? 'hot-deal' : '';
+        html += `<div class="market-pet-card ${hotClass}"><div style="display: flex; align-items: center; gap: 12px;"><span style="font-size: 42px;">${info.emoji}</span><div><div><strong>${info.name}</strong> ${info.evolved ? '✨' : ''}</div><div>Уровень ${pet.level}</div>${isHot ? '<span style="color:#ff9800; font-weight:bold;">🔥 ГОРЯЧИЙ СПРОС! x2 цена 🔥</span>' : ''}</div></div><div style="text-align: right;"><div style="font-size: 1.3rem; font-weight: bold;">💰 ${price}</div><button class="btn" style="font-size: 0.9rem; padding: 6px 12px; background: #2ecc71; box-shadow:0 3px 0 #229954;" onclick="window.sellMarketPet('${id}')">🐾 Продать</button></div></div>`;
+      }
+      if (html === '') html = '<div style="text-align:center; padding:20px;">🐣 У вас нет питомцев для продажи! Вылупите яйцо или прокачайте питомца.</div>';
+      marketContent.innerHTML = html;
+      marketLimitInfo.innerHTML = `📊 Продано сегодня: ${gameState.dailySalesCount}/${MAX_DAILY_SALES} питомцев. Сброс через ${Math.floor((DAILY_SALES_RESET_MS - (Date.now() - gameState.lastSalesResetTime)) / 3600000)}ч`;
+    }
+    
+    function showMarketModal() { if (!currentUser) { playSound('error'); alert('Сначала войдите в игру!'); return; } renderMarketModal(); marketModal.style.display = 'flex'; }
+    window.sellMarketPet = function(petId) { sellOnMarket(petId); };
+    
+    function updateEggAppearance() {
+      const skinMap = { default:'🥚', red:'🥚🔴', yellow:'🥚🟡', purple:'🥚🟣', rainbow:'🥚🌈' };
+      eggEmoji.textContent = skinMap[gameState.currentSkin] || '🥚';
+      const eggDiv = document.getElementById('eggElement');
+      if (gameState.currentSkin === 'red') eggDiv.style.background = 'radial-gradient(circle at 30% 25%, #ffb3b3, #ff6b6b)';
+      else if (gameState.currentSkin === 'yellow') eggDiv.style.background = 'radial-gradient(circle at 30% 25%, #fff5cc, #ffd93d)';
+      else if (gameState.currentSkin === 'purple') eggDiv.style.background = 'radial-gradient(circle at 30% 25%, #e0c3fc, #b388eb)';
+      else if (gameState.currentSkin === 'rainbow') { eggDiv.style.background = 'linear-gradient(135deg, #ff0000, #ff8800, #ffff00, #00ff00, #0088ff, #8800ff, #ff0000)'; eggDiv.style.backgroundSize = '400% 400%'; eggDiv.style.animation = 'rainbow-glow 3s infinite'; }
+      else { eggDiv.style.background = 'radial-gradient(circle at 30% 25%, #f9f2d2, #e6d5a8)'; eggDiv.style.animation = 'none'; }
+      const names = { default:'Обычное', red:'Красное', yellow:'Желтое', purple:'Фиолетовое', rainbow:'Радужное' };
+      currentSkinNameSpan.textContent = names[gameState.currentSkin] || 'Обычное';
+      currentSkinNameShop.textContent = names[gameState.currentSkin] || 'Обычное';
+      const petInfo = [{ id:'cat', glowClass:'glow-cat' },{ id:'dog', glowClass:'glow-dog' },{ id:'monkey', glowClass:'glow-monkey' },{ id:'crocodile', glowClass:'glow-crocodile' }].find(p => p.id === gameState.currentEggType);
+      if (petInfo) { eggGlow.className = 'egg-glow ' + petInfo.glowClass; } else { eggGlow.className = 'egg-glow'; }
+      if (gameState.currentSkin === 'rainbow') eggGlow.classList.add('glow-rainbow');
+    }
+    
+    function renderPets() {
+      let html = '';
+      for (let id of ['cat','dog','monkey','crocodile']) {
+        const pet = gameState.pets[id]; const info = getPetDisplayInfo(id, pet.level, pet.unlocked);
+        const cardClass = info.evolved ? 'pet-card pet-evolved' : 'pet-card';
+        html += `<div class="${cardClass}"><span class="pet-emoji">${info.emoji}</span><div class="pet-name">${info.name}</div><div class="pet-level">${pet.unlocked ? `Ур. ${pet.level}  💰+${info.income}` : '🔒 не вылуплен'}</div><div class="pet-buttons"><button class="btn upgrade-btn" data-pet-id="${id}" ${!pet.unlocked || gameState.coins < UPGRADE_COST ? 'disabled' : ''}>⬆️ ${UPGRADE_COST}💰</button><button class="btn sell-btn" data-pet-id="${id}" ${!pet.unlocked ? 'disabled' : ''}>💔 Быстрая +${pet.level*15}💰</button></div></div>`;
+      }
+      petsContainer.innerHTML = html;
+      document.querySelectorAll('.upgrade-btn').forEach(b => b.addEventListener('click', () => { 
+        const id = b.dataset.petId; 
+        if (gameState.pets[id].unlocked && gameState.coins >= UPGRADE_COST) { 
+          gameState.coins -= UPGRADE_COST; const oldLevel = gameState.pets[id].level; gameState.pets[id].level++; 
+          const info = getPetDisplayInfo(id, gameState.pets[id].level, true); playSound('upgrade');
+          // ========== ИСПРАВЛЕНО: СООБЩЕНИЯ ОБ ЭВОЛЮЦИИ КРОКОДИЛА ==========
+          if (info.evolved && oldLevel < gameState.pets[id].level) { 
+            playSound('evolve'); 
+            if (id === 'cat') hatchMessage.innerHTML = `🎉✨ ПОЗДРАВЛЯЕМ! Ваша Кошка эволюционировала в ТИГРИЦУ! 🐯✨`; 
+            else if (id === 'dog') hatchMessage.innerHTML = `🎉✨ ПОЗДРАВЛЯЕМ! Ваша Собака эволюционировала в ВОЛКА! 🐺✨`; 
+            else if (id === 'monkey') hatchMessage.innerHTML = `🎉✨ ПОЗДРАВЛЯЕМ! Ваша Обезьяна эволюционировала в ГОРИЛЛУ! 🦍✨`; 
+            else if (id === 'crocodile') {
+              if (gameState.pets[id].level === 10) hatchMessage.innerHTML = `🎉✨ ПОЗДРАВЛЯЕМ! Ваш Крокодил эволюционировал в ЯЩЕРИЦУ! 🦎✨`;
+              else if (gameState.pets[id].level === 20) hatchMessage.innerHTML = `🎉✨🦖 ПОЗДРАВЛЯЕМ! Ваша Ящерица эволюционировала в ДИНОЗАВРА! 🦖✨`;
+            }
+          } 
+          updateUI(); autoSave(); 
+        } else { playSound('error'); }
+      }));
+      document.querySelectorAll('.sell-btn').forEach(b => b.addEventListener('click', () => { 
+        const id = b.dataset.petId; const p = gameState.pets[id]; if (!p.unlocked) return; const price = p.level * 15; 
+        if (confirm(`Продать за ${price}? (дешевле, чем на рынке!)`)) { gameState.coins += price; p.unlocked = false; p.level = 0; playSound('sell'); updateUI(); autoSave(); } 
+      }));
+    }
+    
+    function renderSkinsShop() {
+      const skins = [{ id:'default', name:'Обычное', emoji:'🥚', price:0 },{ id:'red', name:'Красное', emoji:'🥚🔴', price:50 },{ id:'yellow', name:'Желтое', emoji:'🥚🟡', price:50 },{ id:'purple', name:'Фиолетовое', emoji:'🥚🟣', price:50 },{ id:'rainbow', name:'Радужное', emoji:'🥚🌈', price:200 }];
+      let html = '';
+      for (let s of skins) {
+        const owned = gameState.ownedSkins.includes(s.id); const isCurrent = gameState.currentSkin === s.id;
+        html += `<div class="skin-card"><div class="skin-preview">${s.emoji}</div><div class="skin-name">${s.name}</div>`;
+        if (!owned) html += `<div class="skin-price">💰 ${s.price}</div><button class="buy-skin-btn" data-skin-id="${s.id}" ${gameState.coins < s.price ? 'disabled' : ''}>🛒 Купить</button>`;
+        else html += `<div class="owned-badge">✅ В наличии</div>${!isCurrent ? `<button class="equip-skin-btn" data-skin-id="${s.id}">⚡ Надеть</button>` : `<div style="padding:6px;">✨ Надето</div>`}`;
+        html += `</div>`;
+      }
+      skinsContainer.innerHTML = html;
+      document.querySelectorAll('.buy-skin-btn').forEach(b => b.addEventListener('click', () => { 
+        const id = b.dataset.skinId; const skin = skins.find(s => s.id === id); 
+        if (gameState.coins >= skin.price) { gameState.coins -= skin.price; gameState.ownedSkins.push(id); hatchMessage.innerHTML = `🛍️ Куплен скин: ${skin.name}!`; playSound('buy'); updateUI(); autoSave(); renderSkinsShop(); } 
+        else { playSound('error'); }
+      }));
+      document.querySelectorAll('.equip-skin-btn').forEach(b => b.addEventListener('click', () => { 
+        gameState.currentSkin = b.dataset.skinId; hatchMessage.innerHTML = `🎨 Скин надет!`; playSound('click'); updateUI(); autoSave(); renderSkinsShop(); 
+      }));
+    }
+    
+    function updateUI() { 
+      coinSpan.textContent = gameState.coins; 
+      const left = gameState.clicksNeeded - gameState.clicksDone; 
+      eggTimerDisplay.textContent = gameState.eggProgress >= 100 ? '100%' : `${gameState.eggProgress}% (${left} клик.)`; 
+      if (gameState.eggProgress >= 100) hatchMessage.innerHTML = `✨ Яйцо готово! Можно собирать.`; 
+      updateEggAppearance(); renderPets(); renderSkinsShop(); renderDailyGifts(); updateIncomeTimerDisplay(); 
+      growBtn.disabled = (gameState.eggProgress >= 100); 
+    }
+    
+    // ========== ИСПРАВЛЕННЫЕ ФУНКЦИИ ДЛЯ 10-МИНУТНОГО ДОХОДА ==========
+    function processOfflineIncome() { 
+      const now = Date.now(); 
+      const intervalMs = 10 * 60 * 1000; // 10 минут
+      const diff = now - gameState.lastIncomeTimestamp; 
+      if (diff >= intervalMs) { 
+        const intervalsPassed = Math.floor(diff / intervalMs); 
+        let activePetsCount = Object.values(gameState.pets).filter(p => p.unlocked).length; 
+        if (activePetsCount > 0 && intervalsPassed > 0) { 
+          let multiplier = 1; 
+          if (gameState.clan) { 
+            const clans = loadClans(); 
+            const clan = clans[gameState.clan]; 
+            if (clan) multiplier = 1 + (clan.members.length - 1) * 0.05; 
+          } 
+          const totalEarned = Math.floor(activePetsCount * 25 * intervalsPassed * multiplier); 
+          gameState.coins += totalEarned; 
+          gameState.lastIncomeTimestamp += intervalsPassed * intervalMs; 
+          hatchMessage.innerHTML = `⏰ Пока вас не было, питомцы принесли ${totalEarned}💰!`; 
+        } else {
+          gameState.lastIncomeTimestamp = now; 
+        }
+      } 
+    }
+    
+    function checkAndAddIncome() { 
+      const now = Date.now(); 
+      const intervalMs = 10 * 60 * 1000; // 10 минут
+      if (now - gameState.lastIncomeTimestamp >= intervalMs) { 
+        let activePetsCount = Object.values(gameState.pets).filter(p => p.unlocked).length; 
+        if (activePetsCount > 0) { 
+          let multiplier = 1; 
+          if (gameState.clan) { 
+            const clans = loadClans(); 
+            const clan = clans[gameState.clan]; 
+            if (clan) multiplier = 1 + (clan.members.length - 1) * 0.05; 
+          } 
+          const earned = Math.floor(activePetsCount * 25 * multiplier); 
+          gameState.coins += earned; 
+          hatchMessage.innerHTML = `💰 Пассивный доход: +${earned} монет!`; 
+          playSound('income');
+          gameState.lastIncomeTimestamp += intervalMs; 
+          updateUI(); 
+          autoSave(); 
+        } else {
+          gameState.lastIncomeTimestamp = now; 
+        }
+      } 
+      updateIncomeTimerDisplay(); 
+    }
+    
+    function updateIncomeTimerDisplay() { 
+      const now = Date.now(); 
+      const intervalMs = 10 * 60 * 1000; // 10 минут
+      const nextIncomeTime = gameState.lastIncomeTimestamp + intervalMs;
+      const diff = Math.max(0, nextIncomeTime - now); 
+      const m = Math.floor(diff / 60000); 
+      const s = Math.floor((diff % 60000) / 1000); 
+      incomeTimerDisplay.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`; 
+      incomeIntervalDisplay.textContent = `10:00`;
+    }
+    // ========== КОНЕЦ ИСПРАВЛЕНИЙ ==========
+    
+    function canClaimToday() { if (gameState.dailyStreak >= 5) return false; if (gameState.dailyStreak === 0) return true; return (Date.now() - gameState.lastDailyClaimTime) >= DAILY_COOLDOWN_MS; }
+    
+    function claimDailyReward() { 
+      if (!canClaimToday()) { playSound('error'); alert('Следующая награда будет доступна через 24 часа!'); return; } 
+      const nextDayIndex = gameState.dailyStreak; if (nextDayIndex >= DAILY_REWARDS.length) return; 
+      const msg = DAILY_REWARDS[nextDayIndex].action(gameState); gameState.dailyStreak++; gameState.lastDailyClaimTime = Date.now(); 
+      hatchMessage.innerHTML = msg; playSound('daily'); updateUI(); renderDailyGifts(); autoSave(); 
+    }
+    
+    function renderDailyGifts() { 
+      let html = ''; const now = Date.now(); 
+      for (let i = 0; i < DAILY_REWARDS.length; i++) { 
+        const isClaimed = (i < gameState.dailyStreak); let isAvailable = false; 
+        if (!isClaimed && i === gameState.dailyStreak) isAvailable = (gameState.dailyStreak === 0) || (now - gameState.lastDailyClaimTime >= DAILY_COOLDOWN_MS); 
+        const cardClass = `daily-card ${isClaimed ? 'claimed' : ''} ${isAvailable ? 'today' : ''} ${!isClaimed && !isAvailable ? 'locked' : ''}`; 
+        html += `<div class="${cardClass}" data-day-index="${i}"><div class="daily-day">День ${i+1}</div><div class="daily-reward">${DAILY_REWARDS[i].emoji}</div><div class="daily-desc">${DAILY_REWARDS[i].desc}</div>${isAvailable ? '<div class="daily-timer" style="background:#49a36b;">✅ Доступно!</div>' : isClaimed ? '<div class="daily-timer">✔️ Получено</div>' : '<div class="daily-timer">🔒 Ждите</div>'}</div>`; 
+      }
+      dailyGiftsContainer.innerHTML = html; 
+      document.querySelectorAll('.daily-card').forEach(card => { 
+        card.addEventListener('click', () => { if (parseInt(card.dataset.dayIndex) === gameState.dailyStreak && canClaimToday()) claimDailyReward(); else { playSound('error'); alert('Награда ещё не доступна!'); } }); 
+      }); 
+      if (gameState.dailyStreak < 5 && gameState.lastDailyClaimTime) { 
+        const left = DAILY_COOLDOWN_MS - (Date.now() - gameState.lastDailyClaimTime); 
+        if (left > 0) { const h = Math.floor(left / 3600000); const m = Math.floor((left % 3600000) / 60000); dailyGlobalTimer.textContent = `⏱️ До следующей: ${h}ч ${m}м`; } 
+        else dailyGlobalTimer.textContent = `🎉 Награда доступна!`; 
+      } else dailyGlobalTimer.textContent = gameState.dailyStreak >=5 ? '🏆 Все награды собраны!' : '🎁 Получите первую награду!'; 
+    }
+    
+    function growEgg() { if (gameState.eggProgress >= 100) return; gameState.clicksDone++; gameState.eggProgress = Math.min(100, Math.floor((gameState.clicksDone / gameState.clicksNeeded)*100)); playSound('grow'); updateUI(); autoSave(); }
+    
+    function collectFromEgg() { 
+      if (gameState.eggProgress < 100) { playSound('error'); alert('Яйцо ещё не выросло!'); return; } 
+      const petId = gameState.currentEggType; const pet = gameState.pets[petId]; const base = { cat:3, dog:4, monkey:5, crocodile:6 }; 
+      if (!pet.unlocked) { pet.unlocked = true; pet.level = 1; hatchMessage.innerHTML = `🎉 Ура! Из яйца вылупился новый питомец!`; playSound('hatch'); } 
+      else { gameState.coins += base[petId] * pet.level * 2; hatchMessage.innerHTML = `💰 +${base[petId] * pet.level * 2} монет!`; playSound('income'); } 
+      gameState.currentEggType = getRandomEggType(); resetClicksForNewEgg(); updateUI(); autoSave(); 
+    }
+    
+    function resetGame() { 
+      if (!confirm('Сбросить прогресс?')) return; playSound('click');
+      if (gameState.clan) { 
+        const clans = loadClans(); const clan = clans[gameState.clan]; 
+        if(clan && clan.leader === currentUser.nickname) { if(clan.members.length >1) { clan.members = clan.members.filter(m=>m!==currentUser.nickname); clan.leader = clan.members[0]; saveClans(clans); } else delete clans[gameState.clan]; saveClans(clans); } 
+        else if(clan) { clan.members = clan.members.filter(m=>m!==currentUser.nickname); saveClans(clans); } 
+        gameState.clan = null; 
+      } 
+      gameState = { coins: 50, eggProgress: 0, currentEggType: getRandomEggType(), pets: getDefaultPets(), ownedSkins: ['default'], currentSkin: 'default', lastIncomeTimestamp: Date.now(), clicksNeeded: 0, clicksDone: 0, dailyStreak: 0, lastDailyClaimTime: 0, incomeIntervalMinutes: 10, clan: null, dailySalesCount: 0, lastSalesResetTime: Date.now(), hotDealPet: 'cat', hotDealExpire: Date.now() + 3600000 }; 
+      resetClicksForNewEgg(); updateUI(); autoSave(); 
+    }
+    
+    function createClan(name) { if (!name || name.length<3) { playSound('error'); return alert('Название от 3 символов!'); } if (gameState.coins<CLAN_CREATE_COST) { playSound('error'); return alert(`Не хватает ${CLAN_CREATE_COST}💰`); } if(gameState.clan) { playSound('error'); return alert('Вы уже в клане'); } let clans=loadClans(); if(clans[name]) { playSound('error'); return alert('Клан существует'); } gameState.coins-=CLAN_CREATE_COST; clans[name]={name, leader:currentUser.nickname, members:[currentUser.nickname], created:Date.now(), messages:[]}; saveClans(clans); gameState.clan=name; playSound('buy'); autoSave(); renderClanModal(); }
+    function joinClan(name) { if(gameState.clan) { playSound('error'); return alert('Вы уже в клане'); } let clans=loadClans(); let clan=clans[name]; if(!clan) { playSound('error'); return; } if(clan.members.length>=MAX_CLAN_MEMBERS) { playSound('error'); return alert('Клан полон'); } clan.members.push(currentUser.nickname); saveClans(clans); gameState.clan=name; playSound('click'); autoSave(); renderClanModal(); }
+    function leaveClan() { if(!gameState.clan) return; let clans=loadClans(); let clan=clans[gameState.clan]; if(clan){ clan.members=clan.members.filter(m=>m!==currentUser.nickname); if(clan.leader===currentUser.nickname && clan.members.length>0) clan.leader=clan.members[0]; if(clan.members.length===0) delete clans[gameState.clan]; else saveClans(clans); } gameState.clan=null; playSound('click'); autoSave(); renderClanModal(); }
+    function sendClanMessage(text){ if(!gameState.clan||!text.trim()) return; let clans=loadClans(); let clan=clans[gameState.clan]; if(!clan) return; clan.messages=clan.messages||[]; clan.messages.push({author:currentUser.nickname, text:text.trim(), timestamp:Date.now()}); if(clan.messages.length>100) clan.messages=clan.messages.slice(-100); saveClans(clans); playSound('click'); renderClanModal(); }
+    
+    function renderClanModal(){ 
+      if(!currentUser) return; let clans=loadClans(); let html=''; 
+      if(gameState.clan){ 
+        let clan=clans[gameState.clan]; if(!clan){ gameState.clan=null; autoSave(); renderClanModal(); return; } 
+        html=`<div><h3>🏰 ${clan.name}</h3><div>👑 Лидер: ${clan.leader}</div><div>👥 ${clan.members.length}/${MAX_CLAN_MEMBERS}</div><div>Участники: ${clan.members.join(', ')}</div><div class="clan-chat-messages" id="clanChatMessages"></div><div class="chat-input-area"><input id="clanChatInput" class="chat-input" placeholder="Сообщение"><button id="sendClanChatBtn" class="chat-send-btn">📨</button></div><button id="leaveClanBtn" class="leave-clan-btn">🚪 Покинуть клан</button></div>`; 
+        clanContent.innerHTML=html; const msgsDiv=document.getElementById('clanChatMessages'); 
+        if(msgsDiv){ msgsDiv.innerHTML=(clan.messages||[]).map(m=>`<div><b>${m.author}:</b> ${m.text} <span style="font-size:10px;">${new Date(m.timestamp).toLocaleTimeString()}</span></div>`).join('')||'<div>Нет сообщений</div>'; } 
+        document.getElementById('sendClanChatBtn')?.addEventListener('click',()=>{ let inp=document.getElementById('clanChatInput'); sendClanMessage(inp.value); inp.value=''; }); 
+        document.getElementById('leaveClanBtn')?.addEventListener('click',leaveClan); 
+      } else { 
+        let list=Object.values(clans); 
+        html=`<div><h3>Кланы</h3>${list.map(c=>`<div class="clan-card"><b>${c.name}</b> (${c.members.length}/10) лидер:${c.leader}<button class="join-clan-btn" onclick="window.joinClanPrompt('${c.name}')">Вступить</button></div>`).join('')||'<div>Нет кланов</div>'}</div><div><input id="newClanNameInput" placeholder="Название клана"><button id="createClanBtn">Создать (500💰)</button></div>`; 
+        clanContent.innerHTML=html; document.getElementById('createClanBtn')?.addEventListener('click',()=>{ let inp=document.getElementById('newClanNameInput'); if(inp) createClan(inp.value.trim()); }); 
+      } 
+    }
+    window.joinClanPrompt = (name) => { if(confirm(`Вступить в клан ${name}?`)) joinClan(name); };
+    
+    function buildRatingList(){ let users=loadAllUsers(); let arr=Object.entries(users).map(([n,d])=>({nickname:n,coins:d.gameState?.coins||0})).sort((a,b)=>b.coins-a.coins).slice(0,10); ratingListContainer.innerHTML=arr.map((e,i)=>`<div class="rating-item ${currentUser && e.nickname===currentUser.nickname ? 'current-user':''}"><div>${i+1}</div><div>${e.nickname}</div><div>🪙 ${e.coins}</div></div>`).join('')||'<div>Нет игроков</div>'; }
+    
+    function resetLoginForm() { isRecoveryMode = false; isRegistrationWithSecret = false; secretWordGroup.style.display = 'none'; passwordInput.type = 'password'; passwordInput.placeholder = '****'; loginBtn.textContent = '🚪 Войти / Рег'; forgotPasswordLink.textContent = 'Забыли пароль?'; forgotPasswordLink.style.display = 'inline'; }
+    function showRecoveryMode() { isRecoveryMode = true; isRegistrationWithSecret = false; secretWordGroup.style.display = 'block'; passwordInput.type = 'text'; passwordInput.placeholder = 'Новый пароль (если секретное слово верное)'; loginBtn.textContent = '🔓 Восстановить'; forgotPasswordLink.textContent = '← Назад ко входу'; }
+    
+    function loginUser(nick, pass, secretWord) { 
+      if(!nick) { playSound('error'); return alert('Введите ник'); } 
+      let users = loadAllUsers(); 
+      if (isRecoveryMode) {
+        if (!secretWord) { playSound('error'); return alert('Введите секретное слово!'); }
+        const userData = users[nick]; if (!userData) { playSound('error'); return alert('Пользователь не найден!'); }
+        if (userData.secretWord !== secretWord) { playSound('error'); return alert('Неверное секретное слово!'); }
+        if (!pass) { playSound('error'); return alert('Введите новый пароль!'); }
+        userData.password = pass; saveAllUsers(users); alert('Пароль успешно изменен! Теперь войдите с новым паролем.'); resetLoginForm(); playSound('click'); return;
+      }
+      if(!pass) { playSound('error'); return alert('Введите пароль'); } 
+      if(!users[nick]){ 
+        let newState = { coins: 50, eggProgress: 0, currentEggType: getRandomEggType(), pets: getDefaultPets(), ownedSkins: ['default'], currentSkin: 'default', lastIncomeTimestamp: Date.now(), clicksNeeded: 0, clicksDone: 0, dailyStreak: 0, lastDailyClaimTime: 0, incomeIntervalMinutes: 10, clan: null, dailySalesCount: 0, lastSalesResetTime: Date.now(), hotDealPet: 'cat', hotDealExpire: Date.now() + 3600000 }; 
+        resetClicksForNewEgg.call({gameState:newState}); 
+        let secret = prompt('🔐 Придумайте секретное слово для восстановления пароля (запомните его!):');
+        if (!secret || secret.trim() === '') { playSound('error'); alert('Регистрация отменена: секретное слово обязательно!'); return; }
+        users[nick] = { password: pass, secretWord: secret.trim(), gameState: newState }; saveAllUsers(users); 
+        alert(`Аккаунт создан!\nВаше секретное слово: "${secret}"\nЗапомните его для восстановления пароля!`); playSound('click');
+      } else if(users[nick].password !== pass) { playSound('error'); alert('Неверный пароль! Если забыли пароль, нажмите "Забыли пароль?"'); return; } 
+      currentUser = { nickname: nick, password: pass, secretWord: users[nick].secretWord }; 
+      currentUserDisplay.textContent = nick; loginFormBlock.style.display = 'none'; userPanelBlock.style.display = 'block'; gameplayArea.style.display = 'block'; 
+      applyGameState(users[nick].gameState); startIncomeTimer(); startDailyUIUpdater(); startHotDealUpdater(); playSound('click'); resetLoginForm(); initAudio();
+    }
+    
+    function applyGameState(state){ Object.assign(gameState, state); if(!gameState.pets) gameState.pets = getDefaultPets(); if(gameState.clicksNeeded === undefined) resetClicksForNewEgg(); if(gameState.incomeIntervalMinutes === undefined) gameState.incomeIntervalMinutes = 10; if(gameState.dailySalesCount === undefined) gameState.dailySalesCount = 0; if(gameState.lastSalesResetTime === undefined) gameState.lastSalesResetTime = Date.now(); if(gameState.hotDealPet === undefined) gameState.hotDealPet = 'cat'; if(gameState.hotDealExpire === undefined) gameState.hotDealExpire = Date.now() + 3600000; processOfflineIncome(); updateUI(); }
+    
+    function startIncomeTimer(){ if(incomeTimerInterval) clearInterval(incomeTimerInterval); incomeTimerInterval = setInterval(() => { if(currentUser) checkAndAddIncome(); }, 1000); }
+    function startDailyUIUpdater(){ if(dailyUpdateInterval) clearInterval(dailyUpdateInterval); dailyUpdateInterval = setInterval(() => { if(currentUser){ renderDailyGifts(); } }, 1000); }
+    function startHotDealUpdater(){ if(hotDealInterval) clearInterval(hotDealInterval); hotDealInterval = setInterval(() => { if(currentUser){ updateHotDeal(); } }, 60000); }
+    
+    function logout(){ 
+      if(currentUser) autoSave(); clearInterval(incomeTimerInterval); clearInterval(dailyUpdateInterval); clearInterval(hotDealInterval); 
+      currentUser = null; loginFormBlock.style.display = 'block'; userPanelBlock.style.display = 'none'; gameplayArea.style.display = 'none'; 
+      ratingModal.style.display = 'none'; skinShopModal.style.display = 'none'; marketModal.style.display = 'none'; clanModal.style.display = 'none'; slotModal.style.display = 'none';
+      resetLoginForm(); playSound('click');
+    }
+    
+    function spinSlots() {
+      if (isSpinning) return; if (!currentUser) { playSound('error'); alert('Сначала войдите!'); return; }
+      if (gameState.coins < SLOT_COST) { playSound('error'); slotMessage.textContent = '❌ Недостаточно монет! Нужно 1000 💰'; return; }
+      gameState.coins -= SLOT_COST; updateUI(); autoSave(); playSound('buy');
+      isSpinning = true; spinSlotBtn.disabled = true; slotMessage.textContent = '🌀 Крутим барабаны...';
+      reel1.classList.add('slot-spinning'); reel2.classList.add('slot-spinning'); reel3.classList.add('slot-spinning');
+      let spinCount = 0; const maxSpins = 10;
+      const interval = setInterval(() => {
+        reel1.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+        reel2.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+        reel3.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+        playSound('spin'); spinCount++;
+        if (spinCount >= maxSpins) { clearInterval(interval);
+          reel1.classList.remove('slot-spinning'); reel2.classList.remove('slot-spinning'); reel3.classList.remove('slot-spinning');
+          let final1, final2, final3;
+          if (Math.random() < 0.3) { const winSymbol = SLOT_SYMBOLS[Math.floor(Math.random() * (SLOT_SYMBOLS.length - 1))]; final1 = final2 = final3 = winSymbol; }
+          else { final1 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]; final2 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]; final3 = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]; }
+          reel1.textContent = final1; reel2.textContent = final2; reel3.textContent = final3;
+          checkSlotWin(final1, final2, final3); isSpinning = false; spinSlotBtn.disabled = false; autoSave();
+        }
+      }, 100);
+    }
+
+    function checkSlotWin(s1, s2, s3) {
+      if (!(s1 === s2 && s2 === s3)) { slotMessage.textContent = '😞 Мимо... Попробуй еще раз!'; playSound('error'); return; }
+      let prizeText = '';
+      if (s1 === '💎') { gameState.coins += 5000; prizeText = '💎💎💎 ДЖЕКПОТ! +5000 МОНЕТ! 💎💎💎'; playSound('jackpot'); }
+      else if (s1 === '🥚') { if (gameState.eggProgress < 100) { gameState.eggProgress = 100; prizeText = '🥚🥚🥚 ЧУДО! Яйцо готово к сбору! Жми "Собрать"!'; playSound('hatch'); } else { gameState.coins += 1500; prizeText = '🥚🥚🥚 Бонус! +1500 монет!'; playSound('daily'); } updateUI(); }
+      else {
+        let petId = null; if (s1 === '🐱') petId = 'cat'; else if (s1 === '🐶') petId = 'dog'; else if (s1 === '🐒') petId = 'monkey'; else if (s1 === '🐊') petId = 'crocodile';
+        if (petId) { const pet = gameState.pets[petId]; if (!pet.unlocked) { pet.unlocked = true; pet.level = 1; prizeText = `✨✨✨ НОВЫЙ ПИТОМЕЦ! ${s1} теперь с вами!`; playSound('hatch'); } else { pet.level++; const info = getPetDisplayInfo(petId, pet.level, true); prizeText = `⭐ ПОВЫШЕНИЕ! ${info.name} теперь ${pet.level} уровня!`; playSound('upgrade'); if (info.evolved) playSound('evolve'); } renderPets(); }
+        else { gameState.coins += 1000; prizeText = `🎉 Удача! +1000 монет!`; playSound('daily'); }
+      }
+      slotMessage.textContent = prizeText; updateUI();
+    }
+    
+    function init(){ 
+      loadSoundSetting();
+      loginBtn.onclick = () => loginUser(nicknameInput.value.trim(), passwordInput.value, secretWordInput ? secretWordInput.value.trim() : ''); 
+      logoutBtn.onclick = logout; soundToggleBtn.onclick = toggleSound;
+      forgotPasswordLink.onclick = () => { if (isRecoveryMode) resetLoginForm(); else showRecoveryMode(); playSound('click'); };
+      growBtn.onclick = growEgg; collectBtn.onclick = collectFromEgg; resetBtn.onclick = resetGame; eggElement.onclick = growEgg; 
+      showRatingBtn.onclick = () => { if (!currentUser) { playSound('error'); alert('Сначала войдите!'); return; } playSound('click'); buildRatingList(); ratingModal.style.display = 'flex'; }; 
+      closeRatingModalBtn.onclick = () => { playSound('click'); ratingModal.style.display = 'none'; }; ratingModal.onclick = e => { if(e.target === ratingModal) ratingModal.style.display = 'none'; }; 
+      showShopBtn.onclick = () => { if (!currentUser) { playSound('error'); alert('Сначала войдите!'); return; } playSound('click'); renderSkinsShop(); skinShopModal.style.display = 'flex'; }; 
+      closeShopModalBtn.onclick = () => { playSound('click'); skinShopModal.style.display = 'none'; }; skinShopModal.onclick = e => { if(e.target === skinShopModal) skinShopModal.style.display = 'none'; }; 
+      showMarketBtn.onclick = () => { playSound('click'); showMarketModal(); }; closeMarketModalBtn.onclick = () => { playSound('click'); marketModal.style.display = 'none'; }; marketModal.onclick = e => { if(e.target === marketModal) marketModal.style.display = 'none'; }; 
+      showClanBtn.onclick = () => { if (!currentUser) { playSound('error'); alert('Сначала войдите!'); return; } playSound('click'); renderClanModal(); clanModal.style.display = 'flex'; }; 
+      closeClanModalBtn.onclick = () => { playSound('click'); clanModal.style.display = 'none'; }; clanModal.onclick = e => { if(e.target === clanModal) clanModal.style.display = 'none'; };
+      showSlotBtn.onclick = () => { if (!currentUser) { playSound('error'); alert('Сначала войдите!'); return; } playSound('click'); slotMessage.textContent = '💎 Собери 3 одинаковых!'; slotModal.style.display = 'flex'; };
+      closeSlotModalBtn.onclick = () => { playSound('click'); slotModal.style.display = 'none'; }; slotModal.onclick = e => { if(e.target === slotModal) slotModal.style.display = 'none'; };
+      spinSlotBtn.onclick = spinSlots;
+      document.body.addEventListener('click', function initAudioOnFirstClick() { initAudio(); document.body.removeEventListener('click', initAudioOnFirstClick); }, { once: false });
+    }
+    init();
+  })();
+</script>
+</body>
+</html>
